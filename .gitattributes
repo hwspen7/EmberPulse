@@ -1,0 +1,7 @@
+components/lvgl/** linguist-vendored
+components/lvgl_esp32_drivers/** linguist-vendored
+components/apps/**/*Icon.h linguist-generated
+components/app_manager/ui/*Loading*.c linguist-generated
+components/apps/**/*.h linguist-language=C++
+components/app_manager/**/*.h linguist-language=C++
+components/keypad_input/**/*.h linguist-language=C++

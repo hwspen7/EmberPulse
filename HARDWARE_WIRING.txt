@@ -1,0 +1,111 @@
+========================================================================
+  ATK-DNESP32S3 Kitchen Safety & Personal Health Handheld
+  Hardware Interface & Wiring Specification
+========================================================================
+
+1. Platform & Power Distribution
+------------------------------------------------------------------------
+MCU Board : ALIENTEK ATK-DNESP32S3 (ESP32-S3 N16R8, 16MB Flash / 8MB PSRAM)
+Onboard   : 2.4" ST7789 320x240 TFT LCD, XL9555 IO Expander, Buzzer,
+            KEY0-KEY3, BOOT
+
+Power Rails (dual-rail wiring with shared ground recommended):
+  - 3.3V Rail : Sourced from board VOUT1 (3.3V / GND) for digital and
+                3.3V analog sensors.
+  - 5V Rail   : Sourced from board VOUT2 (5V / GND) for MQ-series
+                heated gas sensors.
+  - Common GND: The 3.3V and 5V ground rails must be tied together.
+
+
+2. Peripheral Module Pinout & Connections
+------------------------------------------------------------------------
+
+[1] BMP280 Barometric Pressure & Temperature Sensor (I2C, 3.3V)
+    Module Pin   Board / Rail   Notes
+    3V3       -> 3.3V           Power supply
+    GND       -> GND            Ground
+    SDI       -> IO15           I2C0_SDA
+    SCK       -> IO17           I2C0_SCL
+    CSB       -> 3.3V           Pull high to enable I2C mode
+    SDO       -> NC / GND       I2C address select (GND = 0x76)
+
+[2] MAX30102 Heart Rate & SpO2 Oximeter (I2C, 3.3V)
+    Module Pin   Board / Rail   Notes
+    3V3       -> 3.3V           Power supply
+    GND       -> GND            Ground
+    SDA       -> IO15           I2C0_SDA (shared bus with BMP280)
+    SCL       -> IO17           I2C0_SCL (shared bus with BMP280)
+    INT       -> NC             Not connected
+
+[3] Infrared Flame Sensor (Analog, 3.3V)
+    Module Pin   Board / Rail   Notes
+    VDD       -> 3.3V           Power supply
+    GND       -> GND            Ground
+    AO        -> IO3            ADC1_CH2 analog input
+    DO        -> NC             Digital threshold output unused
+
+[4] MQ-135 Air Quality Sensor (Analog, 5V)
+    Module Pin   Board / Rail   Notes
+    5V        -> 5V             Heater and module power
+    GND       -> GND            Ground
+    AO        -> IO9            ADC1_CH8 analog input
+    DO        -> NC             Digital threshold output unused
+
+[5] MQ-2 Smoke & Combustible Gas Sensor (Analog, 5V)
+    Module Pin   Board / Rail   Notes
+    5V        -> 5V             Heater and module power
+    GND       -> GND            Ground
+    AO        -> IO18           ADC2_CH7 analog input
+    DO        -> NC             Digital threshold output unused
+
+[6] Rd-03 24GHz mmWave Human Presence Radar (UART + GPIO, 3.3V)
+    Module Pin   Board / Rail   Notes
+    3V3       -> 3.3V           3.3V ONLY (connecting 5V will damage module)
+    GND       -> GND            Ground
+    OT1       -> IO16           UART1_RX (115200 bps, 8N1, live distance)
+    RX        -> NC             Not required for read-only operation
+    OT2       -> IO48           Digital input (HIGH = human presence)
+
+[7] DHT11 Temperature & Humidity Sensor (Single-Wire, 3.3V)
+    Module Pin   Board / Rail   Notes
+    3V3       -> 3.3V           Power supply
+    GND       -> GND            Ground
+    I/O       -> IO14           Single-wire data line
+    NC        -> NC             Not connected
+
+[8] External Status RGB LED (Optional, Common Cathode, 3.3V Active HIGH)
+    Module Pin   Board / Rail   Notes
+    R (Red)   -> IO13           Critical alert (smoke / unattended flame)
+    G (Green) -> IO10           Normal / safe status
+    B (Blue)  -> IO8            Air quality warning status
+    GND       -> GND            Common cathode ground
+
+
+3. ESP32-S3 GPIO Allocation Summary (P1 Header)
+------------------------------------------------------------------------
+  GPIO    Assignment                   Interface
+  IO3     Flame Sensor AO              ADC1_CH2
+  IO8     RGB Status LED (Blue)        GPIO Output
+  IO9     MQ-135 Air Quality AO        ADC1_CH8
+  IO10    RGB Status LED (Green)       GPIO Output
+  IO13    RGB Status LED (Red)         GPIO Output
+  IO14    DHT11 Data I/O               Single-Wire GPIO
+  IO15    BMP280 / MAX30102 SDA        I2C0_SDA
+  IO16    Rd-03 Radar OT1 (TX)         UART1_RX (115200 bps)
+  IO17    BMP280 / MAX30102 SCL        I2C0_SCL
+  IO18    MQ-2 Smoke Sensor AO         ADC2_CH7
+  IO48    Rd-03 Radar OT2              GPIO Input
+
+
+4. Electrical Safety & Integration Notes
+------------------------------------------------------------------------
+  1) Voltage Isolation: The Rd-03 mmWave radar is strictly 3.3V; applying
+     5V will permanently damage the module.
+  2) Heater Warm-Up: MQ-2 and MQ-135 require 5V power and a 1-3 minute
+     warm-up. Press KEY1 in KitchenGuard to recalibrate clean-air zero.
+  3) Reserved Pins: IO35, IO36, and IO37 are internally bound to the 8MB
+     Octal PSRAM and must remain unconnected.
+  4) I2C Bus Separation: External sensors share I2C0 (IO15/IO17), isolated
+     from the onboard XL9555 I2C1 bus (IO41/IO42).
+  5) Onboard Peripherals: The ST7789 display, buzzer (XL9555 P0_3), and
+     buttons are internally wired and require no external jumper wires.

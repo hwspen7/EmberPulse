@@ -1,0 +1,21 @@
+# ESP-IDF build & generated files
+build/
+sdkconfig.old
+dependencies.lock
+managed_components/
+
+# Logs, backups & temp files
+debug.log
+*.log
+*.bak
+*.orig
+*.tmp
+
+# IDE & OS files
+.vscode/
+.devcontainer/
+.idea/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
